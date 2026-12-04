@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>기아(KIA) 퇴직금 예상 계산기</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #05141f;
+      --accent: #bb162b;
+      --blue: #1a56db;
+      --border: #dfe3e8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --input-bg: #f8fafc;
+      --highlight: #eff6ff;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 22px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* 1. 결과 요약 */
+    .hero-box {
+      background: linear-gradient(135deg, #05141f 0%, #1e293b 100%);
+      color: #fff;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .hero-label {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .hero-value {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: -0.02em;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .summary-item {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .summary-item .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .summary-item .val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* 테이블 공통 */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: right;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+    }
+    td:first-child {
+      text-align: left;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    td.center { text-align: center; }
+    td.left { text-align: left; }
+
+    /* 입력 폼 */
+    input[type="text"], select {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: right;
+      background: #fff;
+      color: var(--text);
+    }
+    select {
+      text-align: center;
+    }
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(26, 86, 219, 0.15);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .field {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .input-unit {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .input-unit span {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .sub-settings {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .readonly-val {
+      font-weight: 700;
+      color: var(--blue);
+    }
+    .formula-cell {
+      text-align: left !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: #475569;
+    }
+    tr.total-row {
+      background: var(--highlight);
+      font-weight: 700;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      border: none;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-copy {
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn-copy:hover { background: #1e40af; }
+    .btn-reset {
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .btn-reset:hover { background: #cbd5e1; }
+
+    .disclaimer {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 640px) {
+      .summary-grid, .form-grid, .sub-settings {
+        grid-template-columns: 1fr;
+      }
+      .hero-value { font-size: 1.55rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>퇴직금 예상 계산기</h1>
+      <p>3개월 급여명세 + 연월차 + 누진년수 기준 실시간 산출</p>
+    </header>
+
+    <!-- 1. 최종 산출 결과 요약 -->
+    <section class="card">
+      <div class="section-title">
+        <span>1. 최종 산출 결과 요약</span>
+        <div class="btn-group">
+          <button type="button" class="btn-copy" onclick="copyResult()">결과 복사</button>
+          <button type="button" class="btn-reset" onclick="resetDefaults()">초기화</button>
+        </div>
+      </div>
+
+      <div class="hero-box">
+        <div class="hero-label">예상 퇴직금 (세전)</div>
+        <div class="hero-value" id="topTotalSeverance">0 원</div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="label">1일 평균임금</div>
+          <div class="val" id="topDailyWage">0 원</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">3개월 기초합계 (가+나+다)</div>
+          <div class="val" id="topBaseSum">0 원</div>
+        </div>
+        <div class="summary-item">
+          <div class="label">총 지급일수 ((근속+누진)×30일)</div>
+          <div class="val" id="topTotalDays">0.0 일</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 3개월 급여명세 입력 -->
+    <section class="card">
+      <div class="section-title">
+        <span>2. 3개월 급여명세 입력 (단위: 원)</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>구분 (급여월)</th>
+              <th>지급계 (원)</th>
+              <th>상여금 (원)</th>
+              <th>순수 급여 (지급계-상여)</th>
+              <th>비고</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1개월차 (6월)</td>
+              <td><input type="text" id="pay1" class="comma-input" value="8,038,977" /></td>
+              <td><input type="text" id="bonus1" class="comma-input" value="2,242,226" /></td>
+              <td class="readonly-val" id="pure1">5,796,751 원</td>
+              <td class="left">정규 급여</td>
+            </tr>
+            <tr>
+              <td>2개월차 (7월)</td>
+              <td><input type="text" id="pay2" class="comma-input" value="17,796,035" /></td>
+              <td><input type="text" id="bonus2" class="comma-input" value="2,242,226" /></td>
+              <td class="readonly-val" id="pure2">15,553,809 원</td>
+              <td class="left">학자금/비정기 수당 포함</td>
+            </tr>
+            <tr>
+              <td>3개월차 (8월)</td>
+              <td><input type="text" id="pay3" class="comma-input" value="8,028,352" /></td>
+              <td><input type="text" id="bonus3" class="comma-input" value="2,242,226" /></td>
+              <td class="readonly-val" id="pure3">5,786,126 원</td>
+              <td class="left">정규 급여</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sub-settings">
+        <div class="field">
+          <label for="scholarshipInclude">학자금 평균임금 포함 여부</label>
+          <select id="scholarshipInclude">
+            <option value="exclude" selected>제외</option>
+            <option value="include">포함</option>
+          </select>
+          <div class="hint">'제외' 선택 시 아래 비정기 제외액 차감</div>
+        </div>
+        <div class="field">
+          <label for="scholarshipAmount">학자금 등 비정기 제외액</label>
+          <div class="input-unit">
+            <input type="text" id="scholarshipAmount" class="comma-input" value="8,638,000" />
+            <span>원</span>
+          </div>
+          <div class="hint">평균임금 산입 제외 수당 합계</div>
+        </div>
+        <div class="field">
+          <label for="calendarDays">3개월 총 달력 일수 (일)</label>
+          <div class="input-unit">
+            <input type="text" id="calendarDays" class="comma-input" value="92" />
+            <span>일</span>
+          </div>
+          <div class="hint">산정 기준: 6월(30일) + 7월(31일) + 8월(31일)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 연월차 및 연간 상여 설정 -->
+    <section class="card">
+      <div class="section-title">
+        <span>3. 연월차 및 연간 상여 설정 (3/12 반영)</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="annualLeave">연간 연월차 수당 (세전)</label>
+          <div class="input-unit">
+            <input type="text" id="annualLeave" class="comma-input" value="8,300,000" />
+            <span>원</span>
+          </div>
+          <div class="hint">최근 1년간 지급된 연월차 수당 총액 (세전)</div>
+        </div>
+        <div class="field">
+          <label for="annualBonusRate">연간 상여율 (%)</label>
+          <div class="input-unit">
+            <input type="text" id="annualBonusRate" class="comma-input" value="750" />
+            <span>%</span>
+          </div>
+          <div class="hint">기아 단체협약 기준 (연 750%)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 근속년수 및 누진년수 입력 -->
+    <section class="card">
+      <div class="section-title">
+        <span>4. 근속년수 및 누진년수 입력 (1년 = 30일)</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="serviceYears">근속년수 (년)</label>
+          <div class="input-unit">
+            <input type="text" id="serviceYears" class="decimal-input" value="10" />
+            <span>년</span>
+          </div>
+          <div class="hint">만 근속 년수 (1년당 30일 퇴직금 산정)</div>
+        </div>
+        <div class="field">
+          <label for="progressiveYears">누진년수 (년)</label>
+          <div class="input-unit">
+            <input type="text" id="progressiveYears" class="decimal-input" value="8" />
+            <span>년</span>
+          </div>
+          <div class="hint">기아 단협/사규 누진 가산 년수</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 항목별 산출 내역 상세 -->
+    <section class="card">
+      <div class="section-title">
+        <span>5. 항목별 산출 내역 상세 (Formula breakdown)</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>산출 항목 구분</th>
+              <th>산출 결과</th>
+              <th>세부 산정 공식</th>
+              <th>산출 기준 및 설명</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>급여 (가) 3개월 순수 합계</td>
+              <td id="resPayGa">0 원</td>
+              <td class="formula-cell">=(6월지급-상여)+(7월지급-상여)+(8월지급-상여)-학자금</td>
+              <td class="left">기본급 및 통상수당 합계 (비정기 학자금 제외 반영)</td>
+            </tr>
+            <tr>
+              <td>연월차 (나) 3/12 반영액</td>
+              <td id="resLeaveNa">0 원</td>
+              <td class="formula-cell">=연간연월차수당 × (3 / 12)</td>
+              <td class="left">최근 1년간 연월차 수당의 3/12 (3개월분) 반영</td>
+            </tr>
+            <tr>
+              <td>상여금 (다) 3/12 반영액</td>
+              <td id="resBonusDa">0 원</td>
+              <td class="formula-cell">=3개월평균상여 × (연간상여율 / 200)</td>
+              <td class="left">기아 기준 상여금 3개월분 평균임금 산정액</td>
+            </tr>
+            <tr>
+              <td>총 지급일수 ((근속+누진)×30일)</td>
+              <td id="resDays">0.0 일</td>
+              <td class="formula-cell">=(근속년수 + 누진년수) × 30일</td>
+              <td class="left" id="descDays">법정 30일 × (근속 10년 + 누진 8년) = 540.0일</td>
+            </tr>
+            <tr>
+              <td>3개월 기초합계 (가+나+다)</td>
+              <td id="resBaseSum">0 원</td>
+              <td class="formula-cell">=급여(가) + 연월차(나) + 상여금(다)</td>
+              <td class="left">평균임금 산정 기초 총액 (3개월분)</td>
+            </tr>
+            <tr>
+              <td>1일 평균임금</td>
+              <td id="resDailyWage">0 원</td>
+              <td class="formula-cell">=3개월 기초합계 / 3개월 총 달력일수</td>
+              <td class="left">퇴직금 산정 기준 1일 평균임금</td>
+            </tr>
+            <tr class="total-row">
+              <td>예상 퇴직금 (세전)</td>
+              <td id="resTotalSeverance">0 원</td>
+              <td class="formula-cell">=1일 평균임금 × 총 지급일수</td>
+              <td class="left">최종 산출 예상 퇴직급여 총액 (세전)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="disclaimer">
+        ※ 본 계산기는 기아(KIA) 퇴직금 산정 규정(3개월 실급여 + 연간 연월차 3/12 + 상여금 3/12 + 누진년수)을 반영한 모의 계산 결과이며, 실제 수령액은 회사 최종 정산 내역 및 원천징수 퇴직소득세에 따라 달라질 수 있습니다.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const DEFAULTS = {
+      pay1: "8,038,977",
+      bonus1: "2,242,226",
+      pay2: "17,796,035",
+      bonus2: "2,242,226",
+      pay3: "8,028,352",
+      bonus3: "2,242,226",
+      scholarshipInclude: "exclude",
+      scholarshipAmount: "8,638,000",
+      calendarDays: "92",
+      annualLeave: "8,300,000",
+      annualBonusRate: "750",
+      serviceYears: "10",
+      progressiveYears: "8"
+    };
+
+    function parseNum(id) {
+      const raw = document.getElementById(id).value.replace(/,/g, "").trim();
+      const num = parseFloat(raw);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function formatInt(num) {
+      return Math.round(num).toLocaleString("ko-KR");
+    }
+
+    function formatCommaInput(el) {
+      const digits = el.value.replace(/[^\d]/g, "");
+      el.value = digits ? Number(digits).toLocaleString("ko-KR") : "";
+    }
+
+    function formatDecimalInput(el) {
+      let cleaned = el.value.replace(/[^\d.]/g, "");
+      const parts = cleaned.split(".");
+      if (parts.length > 2) {
+        cleaned = parts[0] + "." + parts.slice(1).join("");
+      }
+      el.value = cleaned;
+    }
+
+    function calculate() {
+      const pay1 = parseNum("pay1");
+      const bonus1 = parseNum("bonus1");
+      const pay2 = parseNum("pay2");
+      const bonus2 = parseNum("bonus2");
+      const pay3 = parseNum("pay3");
+      const bonus3 = parseNum("bonus3");
+
+      const pure1 = pay1 - bonus1;
+      const pure2 = pay2 - bonus2;
+      const pure3 = pay3 - bonus3;
+
+      document.getElementById("pure1").textContent = formatInt(pure1) + " 원";
+      document.getElementById("pure2").textContent = formatInt(pure2) + " 원";
+      document.getElementById("pure3").textContent = formatInt(pure3) + " 원";
+
+      const isExclude = document.getElementById("scholarshipInclude").value === "exclude";
+      const scholarshipInput = document.getElementById("scholarshipAmount");
+      scholarshipInput.disabled = !isExclude;
+      const excludedAmt = isExclude ? parseNum("scholarshipAmount") : 0;
+
+      const calendarDays = Math.max(1, parseNum("calendarDays"));
+      const annualLeave = parseNum("annualLeave");
+      const annualBonusRate = parseNum("annualBonusRate");
+      const serviceYears = parseNum("serviceYears");
+      const progressiveYears = parseNum("progressiveYears");
+
+      // 가. 급여 3개월 순수 합계
+      const payGa = (pure1 + pure2 + pure3) - excludedAmt;
+      // 나. 연월차 3/12 반영액
+      const leaveNa = annualLeave * (3 / 12);
+      // 다. 상여금 3/12 반영액 = 3개월평균상여 × (연간상여율 / 200)
+      const avgBonus3M = (bonus1 + bonus2 + bonus3) / 3;
+      const bonusDa = avgBonus3M * (annualBonusRate / 200);
+
+      // 총 지급일수
+      const totalDays = (serviceYears + progressiveYears) * 30;
+      // 3개월 기초합계 (가+나+다)
+      const baseSum = payGa + leaveNa + bonusDa;
+      // 1일 평균임금 (원 단위 반올림)
+      const dailyWage = Math.round(baseSum / calendarDays);
+      // 예상 퇴직금 (세전)
+      const totalSeverance = dailyWage * totalDays;
+
+      // 상단 요약 업데이트
+      document.getElementById("topTotalSeverance").textContent = formatInt(totalSeverance) + " 원";
+      document.getElementById("topDailyWage").textContent = formatInt(dailyWage) + " 원";
+      document.getElementById("topBaseSum").textContent = formatInt(baseSum) + " 원";
+      document.getElementById("topTotalDays").textContent = totalDays.toFixed(1) + " 일";
+
+      // 하단 상세표 업데이트
+      document.getElementById("resPayGa").textContent = formatInt(payGa) + " 원";
+      document.getElementById("resLeaveNa").textContent = formatInt(leaveNa) + " 원";
+      document.getElementById("resBonusDa").textContent = formatInt(bonusDa) + " 원";
+      document.getElementById("resDays").textContent = totalDays.toFixed(1) + " 일";
+      document.getElementById("descDays").textContent =
+        `법정 30일 × (근속 ${serviceYears}년 + 누진 ${progressiveYears}년) = ${totalDays.toFixed(1)}일`;
+      document.getElementById("resBaseSum").textContent = formatInt(baseSum) + " 원";
+      document.getElementById("resDailyWage").textContent = formatInt(dailyWage) + " 원";
+      document.getElementById("resTotalSeverance").textContent = formatInt(totalSeverance) + " 원";
+    }
+
+    function resetDefaults() {
+      Object.entries(DEFAULTS).forEach(([id, val]) => {
+        document.getElementById(id).value = val;
+      });
+      calculate();
+    }
+
+    function copyResult() {
+      const text = [
+        "[기아(KIA) 퇴직금 예상 산출 결과]",
+        `• 예상 퇴직금(세전): ${document.getElementById("topTotalSeverance").textContent}`,
+        `• 1일 평균임금: ${document.getElementById("topDailyWage").textContent}`,
+        `• 3개월 기초합계: ${document.getElementById("topBaseSum").textContent}`,
+        `  - 급여(가): ${document.getElementById("resPayGa").textContent}`,
+        `  - 연월차(나): ${document.getElementById("resLeaveNa").textContent}`,
+        `  - 상여금(다): ${document.getElementById("resBonusDa").textContent}`,
+        `• 총 지급일수: ${document.getElementById("topTotalDays").textContent}`
+      ].join("\n");
+
+      navigator.clipboard.writeText(text).then(() => {
+        alert("산출 결과가 클립보드에 복사되었습니다.");
+      });
+    }
+
+    document.querySelectorAll(".comma-input").forEach((el) => {
+      el.addEventListener("input", () => {
+        formatCommaInput(el);
+        calculate();
+      });
+    });
+
+    document.querySelectorAll(".decimal-input").forEach((el) => {
+      el.addEventListener("input", () => {
+        formatDecimalInput(el);
+        calculate();
+      });
+    });
+
+    document.getElementById("scholarshipInclude").addEventListener("change", calculate);
+
+    // 초기 계산 실행
+    calculate();
+  </script>
+</body>
+</html>
